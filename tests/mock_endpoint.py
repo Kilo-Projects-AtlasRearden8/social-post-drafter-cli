@@ -9,16 +9,13 @@ from typing import Callable
 
 
 class _Handler(BaseHTTPRequestHandler):
-    responder: Callable[[dict], dict] | None = None
-    last_request: dict | None = None
-
     def do_POST(self) -> None:
         length = int(self.headers.get("Content-Length", 0))
         raw = self.rfile.read(length)
         body = json.loads(raw) if raw else {}
-        _Handler.last_request = body
-        if _Handler.responder is not None:
-            payload = _Handler.responder(body)
+        self.server.last_request = body
+        if self.server.responder is not None:
+            payload = self.server.responder(body)
         else:
             payload = {
                 "choices": [
@@ -40,19 +37,20 @@ class MockEndpoint:
     """A throwaway ThreadingHTTPServer acting as an OpenAI-compatible endpoint."""
 
     def __init__(self, responder: Callable[[dict], dict] | None = None) -> None:
+        self.responder = responder
+        self._last_request: dict | None = None
         self.server = ThreadingHTTPServer(("127.0.0.1", 0), _Handler)
+        self.server.responder = responder
+        self.server.last_request = None
         self.port = self.server.server_address[1]
         self.url = f"http://127.0.0.1:{self.port}/v1"
-        _Handler.responder = responder
         self.thread = threading.Thread(target=self.server.serve_forever, daemon=True)
         self.thread.start()
 
     @property
     def last_request(self):
-        return _Handler.last_request
+        return self.server.last_request
 
     def shutdown(self) -> None:
         self.server.shutdown()
         self.server.server_close()
-        _Handler.responder = None
-        _Handler.last_request = None
