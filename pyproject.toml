@@ -1,0 +1,23 @@
+[build-system]
+requires = ["setuptools>=61.0"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "social-post-drafter"
+version = "0.1.0"
+description = "Local-first CLI that drafts social-media posts for authors and small businesses using a configurable OpenAI-compatible endpoint (default Ollama)."
+requires-python = ">=3.11"
+readme = "README.md"
+license = {text = "MIT"}
+authors = [{name = "Asdale Dynamics, LLC"}]
+keywords = ["social-media", "drafting", "ollama", "openai", "cli", "authors"]
+
+[project.scripts]
+social-post-drafter = "social_post_drafter.cli:main"
+
+[tool.setuptools.packages.find]
+where = ["."]
+include = ["social_post_drafter*"]
+
+[tool.setuptools.package-data]
+social_post_drafter = ["py.typed"]
